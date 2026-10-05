@@ -1,0 +1,153 @@
+body {
+    background-color: #e8e7ee;
+    color: #54505b;
+}
+
+[v-cloak] {
+    display: none !important;
+}
+
+.card {
+    border-radius: 20px;
+}
+.btn-primary {
+    --bs-btn-color: #fff;
+    --bs-btn-bg: #7c54f3;                   /* Custom primary color */
+    --bs-btn-border-color: #7c54f3;         /* Custom primary color */
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: #653be1;             /* Slightly darker for hover */
+    --bs-btn-hover-border-color: #5d33db;   /* Slightly darker for hover */
+    --bs-btn-focus-shadow-rgb: 124, 84, 243;  /* RGB of #7c54f3 for focus ring glow */
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: #5d33db;            /* Darker shade for pressed state */
+    --bs-btn-active-border-color: #552ad4; 
+    --bs-btn-active-shadow: inset 0 3px 5px rgba(0, 0, 0, 0.125);
+    --bs-btn-disabled-color: #fff;
+    --bs-btn-disabled-bg: #7c54f3;
+    --bs-btn-disabled-border-color: #7c54f3;
+}
+
+:root {
+  --ink: #1c2230;
+  --badge: #ffffff;
+  --green: #d8f0e0;
+  --blue: #d9e8fb;
+  --amber: #fbeccb;
+  --purple: #e6dffa;
+  --coral: #fbdfd6;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: #eef1f6;
+    --badge: #212529;
+    --green: #1f3a2b;
+    --blue: #1e3250;
+    --amber: #4a3a17;
+    --purple: #332a55;
+    --coral: #4d2c22;
+  }
+}
+
+/* menu strip sits inside your card, so no border or background of its own */
+.menu-strip .menu-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  height: 100%;
+  padding: 0.5rem 0.25rem;
+  border-radius: 14px;
+  color: inherit;
+  text-align: center;
+  text-decoration: none;
+  transition: background-color 0.15s ease;
+  background-color: aliceblue;
+}
+.menu-strip .menu-card:hover {
+  background: rgba(128, 138, 160, 0.12);
+}
+.menu-strip .menu-card:focus-visible {
+  outline: 3px solid #3b82f6;
+  outline-offset: 2px;
+}
+
+.menu-strip .icon-tile {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  background: var(--tile);
+}
+.menu-strip .icon-tile svg {
+  width: 32px;
+  height: 32px;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.menu-strip .badge-bg { fill: var(--badge); }
+
+.menu-strip .tile-green  { --tile: var(--green); }
+.menu-strip .tile-blue   { --tile: var(--blue); }
+.menu-strip .tile-amber  { --tile: var(--amber); }
+.menu-strip .tile-purple { --tile: var(--purple); }
+.menu-strip .tile-coral  { --tile: var(--coral); }
+
+.menu-strip .menu-label {
+  font-size: 0.85rem;
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+@media (min-width: 768px) {
+  .menu-strip .icon-tile { width: 64px; height: 64px; }
+  .menu-strip .icon-tile svg { width: 36px; height: 36px; }
+  .menu-strip .menu-label { font-size: 0.9rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-strip .menu-card { transition: none; }
+}
+
+.offcanvas-togle-btn{
+    margin-bottom: 5px;
+    border-radius: 10px;
+}
+
+.offcanvas-togle-btn svg{
+    height: 100%;
+    width: 25px;
+}
+
+.offcanvas-body .card {
+    background-color: aliceblue;
+    border-color: transparent;
+}
+
+.offcanvas-body .nev-button {
+    font-size: 18px;
+    font-weight: 450;
+}
+
+.offcanvas-body .nev-button svg {
+    height: 100%;
+    width: 25px;
+}
+
+.offcanvas-header {
+    background-color: #7c54f3;
+    color: #fff;
+}
+
+.navigation-anchor {
+    color: inherit;
+    text-decoration: none;
+}
+
+.navigation-anchor .nev-button:hover {
+    margin-left: 10px;
+}

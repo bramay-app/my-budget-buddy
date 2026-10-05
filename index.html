@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>My-BuDgEt-BuDdY</title>
+    <link rel="stylesheet" href="assets/css/bootstrap.min.css">
+    <link rel="stylesheet" href="assets/css/style.css">
+    <script src="assets/scripts/vue.global.js"></script>
+  </head>
+  <body>
+    <div id="app" v-cloak>
+        <div class="offcanvas offcanvas-start" data-bs-backdrop="static" tabindex="-1" id="staticBackdrop" aria-labelledby="staticBackdropLabel">
+            <div class="offcanvas-header">
+                <h5 class="offcanvas-title" id="staticBackdropLabel">FeAtUrE & SeTtInGs</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+            </div>
+            <div class="offcanvas-body">
+                <div class="card">
+                    <div class="card-body">
+                        <div>
+                            <a href="#dashboard" @click="route('dashboard')" class="navigation-anchor" data-bs-dismiss="offcanvas">
+                                <div class="nev-button">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-house-fill" viewBox="0 0 16 16">
+                                        <path d="M8.707 1.5a1 1 0 0 0-1.414 0L.646 8.146a.5.5 0 0 0 .708.708L8 2.207l6.646 6.647a.5.5 0 0 0 .708-.708L13 5.793V2.5a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v1.293z"/>
+                                        <path d="m8 3.293 6 6V13.5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 13.5V9.293z"/>
+                                    </svg>
+                                    Dashboard
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <br>
+                <div class="card">
+                    <div class="card-body">
+                        <div>
+                            <a href="#daily-expenses" @click="route('daily expenses')" class="navigation-anchor" data-bs-dismiss="offcanvas">
+                                <div class="nev-button">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-card-list" viewBox="0 0 16 16">
+                                        <path d="M14.5 3a.5.5 0 0 1 .5.5v9a.5.5 0 0 1-.5.5h-13a.5.5 0 0 1-.5-.5v-9a.5.5 0 0 1 .5-.5zm-13-1A1.5 1.5 0 0 0 0 3.5v9A1.5 1.5 0 0 0 1.5 14h13a1.5 1.5 0 0 0 1.5-1.5v-9A1.5 1.5 0 0 0 14.5 2z"/>
+                                        <path d="M5 8a.5.5 0 0 1 .5-.5h7a.5.5 0 0 1 0 1h-7A.5.5 0 0 1 5 8m0-2.5a.5.5 0 0 1 .5-.5h7a.5.5 0 0 1 0 1h-7a.5.5 0 0 1-.5-.5m0 5a.5.5 0 0 1 .5-.5h7a.5.5 0 0 1 0 1h-7a.5.5 0 0 1-.5-.5m-1-5a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0M4 8a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0m0 2.5a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0"/>
+                                    </svg>
+                                    Daily Expenses
+                                </div>
+                            </a>
+                            <a href="#" class="navigation-anchor">
+                                <div class="nev-button">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-card-list" viewBox="0 0 16 16">
+                                        <path d="M14.5 3a.5.5 0 0 1 .5.5v9a.5.5 0 0 1-.5.5h-13a.5.5 0 0 1-.5-.5v-9a.5.5 0 0 1 .5-.5zm-13-1A1.5 1.5 0 0 0 0 3.5v9A1.5 1.5 0 0 0 1.5 14h13a1.5 1.5 0 0 0 1.5-1.5v-9A1.5 1.5 0 0 0 14.5 2z"/>
+                                        <path d="M5 8a.5.5 0 0 1 .5-.5h7a.5.5 0 0 1 0 1h-7A.5.5 0 0 1 5 8m0-2.5a.5.5 0 0 1 .5-.5h7a.5.5 0 0 1 0 1h-7a.5.5 0 0 1-.5-.5m0 5a.5.5 0 0 1 .5-.5h7a.5.5 0 0 1 0 1h-7a.5.5 0 0 1-.5-.5m-1-5a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0M4 8a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0m0 2.5a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0"/>
+                                    </svg>
+                                    Monthly Expenses
+                                </div>
+                            </a>
+                            <a href="#" class="navigation-anchor">
+                                <div class="nev-button">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-card-list" viewBox="0 0 16 16">
+                                        <path d="M14.5 3a.5.5 0 0 1 .5.5v9a.5.5 0 0 1-.5.5h-13a.5.5 0 0 1-.5-.5v-9a.5.5 0 0 1 .5-.5zm-13-1A1.5 1.5 0 0 0 0 3.5v9A1.5 1.5 0 0 0 1.5 14h13a1.5 1.5 0 0 0 1.5-1.5v-9A1.5 1.5 0 0 0 14.5 2z"/>
+                                        <path d="M5 8a.5.5 0 0 1 .5-.5h7a.5.5 0 0 1 0 1h-7A.5.5 0 0 1 5 8m0-2.5a.5.5 0 0 1 .5-.5h7a.5.5 0 0 1 0 1h-7a.5.5 0 0 1-.5-.5m0 5a.5.5 0 0 1 .5-.5h7a.5.5 0 0 1 0 1h-7a.5.5 0 0 1-.5-.5m-1-5a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0M4 8a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0m0 2.5a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0"/>
+                                    </svg>
+                                    Shopping lists
+                                </div>
+                            </a>
+                            <a href="#" class="navigation-anchor">
+                                <div class="nev-button">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-card-list" viewBox="0 0 16 16">
+                                        <path d="M14.5 3a.5.5 0 0 1 .5.5v9a.5.5 0 0 1-.5.5h-13a.5.5 0 0 1-.5-.5v-9a.5.5 0 0 1 .5-.5zm-13-1A1.5 1.5 0 0 0 0 3.5v9A1.5 1.5 0 0 0 1.5 14h13a1.5 1.5 0 0 0 1.5-1.5v-9A1.5 1.5 0 0 0 14.5 2z"/>
+                                        <path d="M5 8a.5.5 0 0 1 .5-.5h7a.5.5 0 0 1 0 1h-7A.5.5 0 0 1 5 8m0-2.5a.5.5 0 0 1 .5-.5h7a.5.5 0 0 1 0 1h-7a.5.5 0 0 1-.5-.5m0 5a.5.5 0 0 1 .5-.5h7a.5.5 0 0 1 0 1h-7a.5.5 0 0 1-.5-.5m-1-5a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0M4 8a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0m0 2.5a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0"/>
+                                    </svg>
+                                    Others
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="m-3">
+            <div class="row">
+                <div class="col-md-8 col-sm-8">
+                    <h3>
+                    <button class="btn btn-primary offcanvas-togle-btn" type="button" data-bs-toggle="offcanvas" data-bs-target="#staticBackdrop" aria-controls="staticBackdrop">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-app-indicator" viewBox="0 0 16 16">
+                        <path d="M5.5 2A3.5 3.5 0 0 0 2 5.5v5A3.5 3.5 0 0 0 5.5 14h5a3.5 3.5 0 0 0 3.5-3.5V8a.5.5 0 0 1 1 0v2.5a4.5 4.5 0 0 1-4.5 4.5h-5A4.5 4.5 0 0 1 1 10.5v-5A4.5 4.5 0 0 1 5.5 1H8a.5.5 0 0 1 0 1z"/>
+                        <path d="M16 3a3 3 0 1 1-6 0 3 3 0 0 1 6 0"/>
+                        </svg>
+                    </button>
+                    <b>
+                    My-BuDgEt-BuDdY
+                </b></h3></div>
+                <div class="col-md-4 col-sm-4"></div>
+            </div>
+            <div class="row">
+                <div>
+                    <h4 style="text-transform: capitalize;">{{activeTab}}</h4>
+                </div>
+            </div>
+            <div v-if="activeTab === 'dashboard'" class="row">
+                <div class="col-12 mb-3">
+                    <div class="card">
+                        <div class="card-body">
+                            <nav class="menu-strip" aria-label="Quick actions">                      
+                                <div class="row g-2 g-md-3">
+                            
+                                <div class="col-6 col-md-4 col-lg">
+                                    <a href="#add-expense" class="menu-card">
+                                    <span class="icon-tile tile-green">
+                                        <svg viewBox="0 0 48 48" aria-hidden="true">
+                                        <circle cx="21" cy="27" r="15"/>
+                                        <circle cx="21" cy="27" r="7"/>
+                                        <circle class="badge-bg" cx="37" cy="11" r="9"/>
+                                        <path d="M33 11H41M37 7V15"/>
+                                        </svg>
+                                    </span>
+                                    <span class="menu-label">Add daily expense</span>
+                                    </a>
+                                </div>
+                            
+                                <div class="col-6 col-md-4 col-lg">
+                                    <a href="#budget" class="menu-card">
+                                    <span class="icon-tile tile-purple">
+                                        <svg viewBox="0 0 48 48" aria-hidden="true">
+                                        <path d="M22 26L22 12A16 16 0 1 0 38 26Z"/>
+                                        <path d="M25 23L25 7A16 16 0 0 1 41 23Z"/>
+                                        </svg>
+                                    </span>
+                                    <span class="menu-label">Setup budget</span>
+                                    </a>
+                                </div>
+                            
+                                <div class="col-6 col-md-4 col-lg">
+                                    <a href="#monthly" class="menu-card">
+                                    <span class="icon-tile tile-amber">
+                                        <svg viewBox="0 0 48 48" aria-hidden="true">
+                                        <rect x="6" y="10" width="36" height="32" rx="4"/>
+                                        <path d="M6 19H42M15 5V14M33 5V14M15 37V29M24 37V24M33 37V32"/>
+                                        </svg>
+                                    </span>
+                                    <span class="menu-label">Monthly expense</span>
+                                    </a>
+                                </div>
+                            
+                                <div class="col-6 col-md-6 col-lg">
+                                    <a href="#new-list" class="menu-card">
+                                    <span class="icon-tile tile-blue">
+                                        <svg viewBox="0 0 48 48" aria-hidden="true">
+                                        <rect x="10" y="6" width="24" height="36" rx="4"/>
+                                        <path d="M16 15H28M16 24H28M16 33H22"/>
+                                        <circle class="badge-bg" cx="37" cy="37" r="9"/>
+                                        <path d="M33 37H41M37 33V41"/>
+                                        </svg>
+                                    </span>
+                                    <span class="menu-label">New shopping list</span>
+                                    </a>
+                                </div>
+                            
+                                <div class="col-12 col-md-6 col-lg">
+                                    <a href="#history" class="menu-card">
+                                    <span class="icon-tile tile-coral">
+                                        <svg viewBox="0 0 48 48" aria-hidden="true">
+                                        <rect x="7" y="16" width="28" height="26" rx="3"/>
+                                        <path d="M14 16V11A7 7 0 0 1 28 11V16"/>
+                                        <circle class="badge-bg" cx="36" cy="36" r="10"/>
+                                        <path d="M36 31V36H40"/>
+                                        </svg>
+                                    </span>
+                                    <span class="menu-label">Shopping history</span>
+                                    </a>
+                                </div>
+                            
+                                </div>
+                            </nav>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-sm-12 mb-3">
+                    <div class="card" style="height: 300px;">
+                        <div class="card-body">
+                            <div></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-sm-12 mb-3">
+                    <div class="card" style="height: 300px;">
+                        <div class="card-body">
+                            <div></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div v-if="activeTab === 'daily expenses'" class="row">
+                <div v-for="(dData, month) in dExpenseData[2026]" class="col-12 mb-3">
+                    <div class="card">
+                        <div class="card-header text-capitalize">
+                            {{month}}
+                        </div>
+                        <div class="row">
+                            <div v-for="(expense, date) in dData" class="col-sm-6 mb-3 mb-sm-0">
+                                <div class="card-body">
+                                    <div class="card border-secondary mb-3">
+                                        <div class="card-body text-secondary">
+                                            <h5 class="card-title">{{date}}</h5>
+                                            <ul class="list-group list-group-flush">
+                                                <li v-for="(items,key) in expense" class="list-group-item text-capitalize">
+                                                    {{items.item}} | {{items.quantity}}/{{items.qUnit}} : {{items.amount}} Rs/{{items.paymentMode}}
+                                                </li>
+                                                <li class="list-group-item fw-bold text-lg-end text-capitalize">
+                                                    total: {{ 
+                                                    (Array.isArray(expense) ? expense : Object.values(expense))
+                                                        .reduce((acc, curr) => acc + (Number(curr.amount) || 0), 0)
+                                                    }} Rs
+                                                </li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>        
+        </div>
+    </div>
+    <!-- scripts-start -->
+    <script src="assets/scripts/bootstrap.bundle.min.js"></script>
+    <script src="assets/scripts/jquery-4.0.0.min.js"></script>
+    <script src="assets/scripts/popper.min.js"></script>
+    <script src="assets/scripts/main.js"></script>
+  </body>
+</html>
