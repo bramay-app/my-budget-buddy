@@ -10,9 +10,9 @@
   </head>
   <body>
     <div id="app" v-cloak>
-        <div class="offcanvas offcanvas-start" data-bs-backdrop="static" tabindex="-1" id="staticBackdrop" aria-labelledby="staticBackdropLabel">
-            <div class="offcanvas-header">
-                <h5 class="offcanvas-title" id="staticBackdropLabel">FeAtUrE & SeTtInGs</h5>
+        <div class="offcanvas offcanvas-start" data-bs-backdrop="static" tabindex="-1" id="sideNev" aria-labelledby="sideNevLabel">
+            <div class="offcanvas-header side-nev">
+                <h5 class="offcanvas-title" id="sideNevLabel">FeAtUrE & SeTtInGs</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
             </div>
             <div class="offcanvas-body">
@@ -80,7 +80,7 @@
             <div class="row">
                 <div class="col-md-8 col-sm-8">
                     <h3>
-                    <button class="btn btn-primary offcanvas-togle-btn" type="button" data-bs-toggle="offcanvas" data-bs-target="#staticBackdrop" aria-controls="staticBackdrop">
+                    <button class="btn btn-primary offcanvas-togle-btn" type="button" data-bs-toggle="offcanvas" data-bs-target="#sideNev" aria-controls="sideNev">
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-app-indicator" viewBox="0 0 16 16">
                         <path d="M5.5 2A3.5 3.5 0 0 0 2 5.5v5A3.5 3.5 0 0 0 5.5 14h5a3.5 3.5 0 0 0 3.5-3.5V8a.5.5 0 0 1 1 0v2.5a4.5 4.5 0 0 1-4.5 4.5h-5A4.5 4.5 0 0 1 1 10.5v-5A4.5 4.5 0 0 1 5.5 1H8a.5.5 0 0 1 0 1z"/>
                         <path d="M16 3a3 3 0 1 1-6 0 3 3 0 0 1 6 0"/>
@@ -104,7 +104,7 @@
                                 <div class="row g-2 g-md-3">
                             
                                 <div class="col-6 col-md-4 col-lg">
-                                    <a href="#add-expense" class="menu-card">
+                                    <a href="#add-expense" @click="openDrawer('add daily expense')" class="menu-card">
                                     <span class="icon-tile tile-green">
                                         <svg viewBox="0 0 48 48" aria-hidden="true">
                                         <circle cx="21" cy="27" r="15"/>
@@ -221,6 +221,47 @@
                     </div>
                 </div>
             </div>        
+        </div>
+
+        <div class="offcanvas offcanvas-end offcanvas-responsive" data-bs-backdrop="static" tabindex="-1" id="drawer" aria-labelledby="drawerLabel">
+            <div class="offcanvas-header">
+                <h5 class="offcanvas-title text-capitalize" id="drawerLabel">{{drawerTab}}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+            </div>
+            <div class="offcanvas-body">
+                <div v-if="drawerTab === 'add daily expense'">
+                    <div class="card">
+                        <div class="card-body">
+                            <form class="row g-3">
+                                <div class="col-md-8">
+                                    <input type="text" class="form-control" id="item" placeholder="Item">
+                                </div>
+                                <div class="col-md-2">
+                                    <input type="text" class="form-control" id="quantity" placeholder="Quantity">
+                                </div>
+                                <div class="col-md-2">
+                                    <select id="unit" class="form-select">
+                                        <option selected>Unit</option>
+                                        <option>...</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4">
+                                    <input type="text" class="form-control" id="amount" placeholder="Amount">
+                                </div>
+                                <div class="col-md-4">
+                                    <select id="paymentMode" class="form-select">
+                                    <option selected>Payment mode</option>
+                                    <option>...</option>
+                                    </select>
+                                </div>
+                                <div class="col-4">
+                                    <button class="btn btn-primary w-100"> + Add</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
     <!-- scripts-start -->

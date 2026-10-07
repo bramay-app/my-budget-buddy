@@ -123,7 +123,7 @@ body {
     width: 25px;
 }
 
-.offcanvas-body .card {
+#sideNev .offcanvas-body .card {
     background-color: aliceblue;
     border-color: transparent;
 }
@@ -138,7 +138,7 @@ body {
     width: 25px;
 }
 
-.offcanvas-header {
+.offcanvas-header.side-nev {
     background-color: #7c54f3;
     color: #fff;
 }
@@ -150,4 +150,28 @@ body {
 
 .navigation-anchor .nev-button:hover {
     margin-left: 10px;
+}
+
+.offcanvas-responsive {
+  --bs-offcanvas-width: 100%;   /* the panel always tries to fill the screen */
+  max-width: 100%;              /* mobile: full screen */
+}
+
+@media (min-width: 768px) {
+  .offcanvas-responsive {
+    max-width: 768px;             /* tablet and desktop: half screen */
+  }
+}
+
+#drawer {
+  background-color: #e8e7ee;
+  color: #54505b;
+}
+
+#drawer .offcanvas-header {
+  background-color: #7c54f3;
+  border-radius: 25px;
+  margin: 10px;
+  color: #fff;
+  padding: 10px 20px;
 }
