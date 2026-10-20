@@ -7,6 +7,10 @@ body {
     display: none !important;
 }
 
+.primary-color {
+  color: #7c54f3;
+}
+
 .card {
     border-radius: 20px;
 }

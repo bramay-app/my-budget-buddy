@@ -4,6 +4,9 @@ createApp({
     setup() {
         // declared value
         var drawerPanel = null
+        const config = ref({
+            DB_NAME : 'my_budge_buddy'
+        })
         const units = ref({
             l : 'liter',
             kg: 'kilogram',
@@ -26,7 +29,7 @@ createApp({
         //
         var activeTab = ref('dashboard')
         var drawerTab = ref('add daily expense')
-        const dExpenseData = ref({
+        var dExpenseData = ref({
             dTotalExpense: '',
             mTotalExpense: '',
             // 2026: {
@@ -59,18 +62,30 @@ createApp({
         })
 
         onMounted(() => {
+            getData(config.value['DB_NAME'], '');
             const el = document.getElementById('drawer')
             drawerPanel = bootstrap.Offcanvas.getOrCreateInstance(el)
         })
         function openPanel()  { drawerPanel.show() }
         function closePanel() { drawerPanel.hide() }
 
-        function route(path) {
-            activeTab.value = path;
-            console.log(activeTab);
-            
+        function getData(dbName, dataDirctory) {
+            let jsonData = localStorage.getItem(dbName);
+            let data = jsonData ? JSON.parse(jsonData) : {};
+            if (Object.keys(data).length > 0) {
+                dExpenseData.value = data.d_expense_data;
+            }
+        }
+        function setData(dbName, dataDirctory) {
+            let data = {
+                d_expense_data : dExpenseData.value
+            }
+            localStorage.setItem(dbName, JSON.stringify(data));
         }
 
+        function route(path) {
+            activeTab.value = path;
+        }
         function openDrawer(tab) {
             openPanel();
             drawerTab.value = tab;
@@ -78,11 +93,25 @@ createApp({
             console.log(drawerTab);
         }
 
+        function addDexpense() {
+            let data = dExpenseData.value
+            data[year] ??= {}
+            data[year][monthName] ??= {}
+            data[year][monthName][fullDate] ??= []
+
+            // push a copy so later edits to the form don't change the saved entry
+            data[year][monthName][fullDate].push({ ...dExpenses.value })
+
+            // reset the form
+            dExpenses.value = { item: '', quantity: '', qUnit: '', amount: '', paymentMode: '' };
+            setData(config.value['DB_NAME'], '');
+        }
+
         return {
             units,paymentModes,activeTab,drawerTab,date,
             dExpenseData,dExpenses,
             //functions
-            route,openDrawer
+            route,openDrawer,addDexpense
             //
         }
     }

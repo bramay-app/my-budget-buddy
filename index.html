@@ -197,14 +197,22 @@
                             {{month}}
                         </div>
                         <div class="row">
-                            <div v-for="(expense, date) in dData" class="col-sm-6 mb-3 mb-sm-0">
+                            <div v-for="(expense, date) in dData" class="col-md-6 col-sm-12 mb-3 mb-sm-0">
                                 <div class="card-body">
                                     <div class="card border-secondary mb-3">
                                         <div class="card-body text-secondary">
                                             <h5 class="card-title">{{date}}</h5>
                                             <ul class="list-group list-group-flush">
                                                 <li v-for="(items,key) in expense" class="list-group-item text-capitalize">
-                                                    {{items.item}} | {{items.quantity}}/{{items.qUnit}} : {{items.amount}} Rs/{{items.paymentMode}}
+                                                    <div class="row">
+                                                        <div class="col-md-8 col-sm-12">
+                                                            {{items.item}}
+                                                            <span class="badge rounded-pill text-bg-primary"> {{items.quantity}}/{{items.qUnit}}</span>
+                                                            <span style="float: right;">:</span></div>
+                                                        <div class="col-md-4 col-sm-12">
+                                                            {{items.amount}} Rs/{{items.paymentMode}}
+                                                        </div>
+                                                    </div>
                                                 </li>
                                                 <li class="list-group-item fw-bold text-lg-end text-capitalize">
                                                     total: {{ 
@@ -228,36 +236,66 @@
                 <h5 class="offcanvas-title text-capitalize" id="drawerLabel">{{drawerTab}}</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
             </div>
+            <div class="text-end px-3 text-capitalize primary-color"><b>{{date.day}} {{date.monthName}}</b></div>
             <div class="offcanvas-body">
                 <div v-if="drawerTab === 'add daily expense'">
                     <div class="card">
                         <div class="card-body">
-                            <form class="row g-3">
+                            <form class="row g-3" @submit.prevent="addDexpense">
                                 <div class="col-md-8">
-                                    <input type="text" class="form-control" id="item" placeholder="Item">
+                                    <input type="text" class="form-control" id="item" placeholder="Item"
+                                        v-model.trim="dExpenses.item" required>
                                 </div>
                                 <div class="col-md-2">
-                                    <input type="text" class="form-control" id="quantity" placeholder="Quantity">
+                                    <input type="number" step="any" min="0" class="form-control" id="quantity"
+                                        placeholder="Quantity" v-model="dExpenses.quantity" required>
                                 </div>
                                 <div class="col-md-2">
-                                    <select id="unit" class="form-select">
-                                        <option selected>Unit</option>
-                                        <option>...</option>
+                                    <select id="unit" class="form-select" v-model="dExpenses.qUnit" required>
+                                        <option value="" disabled>Unit</option>
+                                        <option v-for="(label, key) in units" :key="key" :value="key">{{ label }}</option>
                                     </select>
                                 </div>
                                 <div class="col-md-4">
-                                    <input type="text" class="form-control" id="amount" placeholder="Amount">
+                                    <input type="number" step="any" min="0" class="form-control" id="amount"
+                                        placeholder="Amount" v-model="dExpenses.amount" required>
                                 </div>
                                 <div class="col-md-4">
-                                    <select id="paymentMode" class="form-select">
-                                    <option selected>Payment mode</option>
-                                    <option>...</option>
+                                    <select id="paymentMode" class="form-select" v-model="dExpenses.paymentMode" required>
+                                        <option value="" disabled>Payment mode</option>
+                                        <option v-for="mode in paymentModes" :key="mode" :value="mode">{{ mode }}</option>
                                     </select>
                                 </div>
                                 <div class="col-4">
-                                    <button class="btn btn-primary w-100"> + Add</button>
+                                    <button type="submit" class="btn btn-primary w-100"> + Add</button>
                                 </div>
                             </form>
+                        </div>
+                    </div>
+                    <br>
+                    <div class="card-body">
+                        <div class="card mb-3">
+                            <div class="card-body text-secondary">
+                                <ul class="list-group list-group-flush">
+                                    <li v-for="(items,key) in dExpenseData?.[date.year]?.[date.monthName]?.[date.fullDate]" class="list-group-item text-capitalize">
+                                        <div class="row">
+                                            <div class="col-md-8 col-sm-12">
+                                                {{items.item}}
+                                                <span class="badge rounded-pill text-bg-primary"> {{items.quantity}}/{{items.qUnit}}</span>
+                                                <span style="float: right;">:</span></div>
+                                            <div class="col-md-4 col-sm-12">
+                                                {{items.amount}} Rs/{{items.paymentMode}}
+                                            </div>
+                                        </div>
+                                    </li>
+                                    <li class="list-group-item fw-bold text-lg-end text-capitalize">
+                                        total: {{
+                                            (dExpenseData?.[date.year]?.[date.monthName]?.[date.fullDate] || [])
+                                                .reduce((acc, curr) => acc + (Number(curr.amount) || 0), 0)
+                                            }} Rs
+                                    </li>
+                                </ul>
+                            </div>
                         </div>
                     </div>
                 </div>
