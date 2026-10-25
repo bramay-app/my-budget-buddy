@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="assets/css/bootstrap.min.css">
     <link rel="stylesheet" href="assets/css/style.css">
     <script src="assets/scripts/vue.global.js"></script>
+    <script src="assets/scripts/autocomplete.js"></script>
   </head>
   <body>
     <div id="app" v-cloak>
@@ -86,7 +87,7 @@
                         <path d="M16 3a3 3 0 1 1-6 0 3 3 0 0 1 6 0"/>
                         </svg>
                     </button>
-                    <b>
+                    <b @click="route('dashboard')" role="button" tabindex="0">
                     My-BuDgEt-BuDdY
                 </b></h3></div>
                 <div class="col-md-4 col-sm-4"></div>
@@ -195,6 +196,7 @@
                     <div class="card">
                         <div class="card-header text-capitalize">
                             {{month}}
+                            <span style="float: right;">total: {{ expenseTotals?.years?.['2026']?.months?.[month]?.total ?? 0 }} Rs</span>
                         </div>
                         <div class="row">
                             <div v-for="(expense, date) in dData" class="col-md-6 col-sm-12 mb-3 mb-sm-0">
@@ -236,16 +238,36 @@
                 <h5 class="offcanvas-title text-capitalize" id="drawerLabel">{{drawerTab}}</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
             </div>
-            <div class="text-end px-3 text-capitalize primary-color"><b>{{date.day}} {{date.monthName}}</b></div>
+            <div class="text-end px-3 text-capitalize primary-color">
+                <span v-if="date.day > DXDate.day" @click="changeDateDtab(drawerTab, 'next')" role="button" tabindex="0">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-left-circle-fill" viewBox="0 0 16 16">
+                    <path d="M8 0a8 8 0 1 0 0 16A8 8 0 0 0 8 0m3.5 7.5a.5.5 0 0 1 0 1H5.707l2.147 2.146a.5.5 0 0 1-.708.708l-3-3a.5.5 0 0 1 0-.708l3-3a.5.5 0 1 1 .708.708L5.707 7.5z"/>
+                    </svg>
+                </span>
+                <b v-if="drawerTab === 'add daily expense'" class="px-2" >{{DXDate.day}} {{DXDate.monthName}}</b>
+                <span @click="changeDateDtab(drawerTab, 'previous')" role="button" tabindex="0">
+                    <svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-right-circle-fill" viewBox="0 0 16 16">
+                    <path d="M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0M4.5 7.5a.5.5 0 0 0 0 1h5.793l-2.147 2.146a.5.5 0 0 0 .708.708l3-3a.5.5 0 0 0 0-.708l-3-3a.5.5 0 1 0-.708.708L10.293 7.5z"></path>
+                    </svg>
+                </span>
+            </div>
             <div class="offcanvas-body">
                 <div v-if="drawerTab === 'add daily expense'">
                     <div class="card">
                         <div class="card-body">
                             <form class="row g-3" @submit.prevent="addDexpense">
-                                <div class="col-md-8">
-                                    <input type="text" class="form-control" id="item" placeholder="Item"
-                                        v-model.trim="dExpenses.item" required>
+                               <div class="col-md-8">
+                                    <autocomplete-input
+                                    v-model="dExpenses.item"
+                                    :items="autocompleteData?.dExpenseItems || []"
+                                    placeholder="Item"
+                                    required
+                                    />
                                 </div>
+                                <!-- <div class="col-md-8">
+                                    <input type="text" class="form-control" id="item" placeholder="Item"
+                                        v-model.trim="dExpenses.item" required autocomplete="off">
+                                </div> -->
                                 <div class="col-md-2">
                                     <input type="number" step="any" min="0" class="form-control" id="quantity"
                                         placeholder="Quantity" v-model="dExpenses.quantity" required>
@@ -277,7 +299,7 @@
                         <div class="card mb-3">
                             <div class="card-body text-secondary">
                                 <ul class="list-group list-group-flush">
-                                    <li v-for="(items,key) in dExpenseData?.[date.year]?.[date.monthName]?.[date.fullDate]" class="list-group-item text-capitalize">
+                                    <li v-for="(items,key) in dExpenseData?.[DXDate.year]?.[DXDate.monthName]?.[DXDate.fullDate]" class="list-group-item text-capitalize">
                                         <div class="row">
                                             <div class="col-md-8 col-sm-12">
                                                 {{items.item}}
@@ -290,7 +312,7 @@
                                     </li>
                                     <li class="list-group-item fw-bold text-lg-end text-capitalize">
                                         total: {{
-                                            (dExpenseData?.[date.year]?.[date.monthName]?.[date.fullDate] || [])
+                                            (dExpenseData?.[DXDate.year]?.[DXDate.monthName]?.[DXDate.fullDate] || [])
                                                 .reduce((acc, curr) => acc + (Number(curr.amount) || 0), 0)
                                             }} Rs
                                     </li>
