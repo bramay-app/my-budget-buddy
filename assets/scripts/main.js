@@ -26,9 +26,14 @@ createApp({
             year : year,
             fullDate : fullDate
         })
+        const dateNum = (fullDate) => {
+            const [d, m, y] = fullDate.split('/')
+            return Number(y + m + d)
+        }
         //
         var autocompleteData = ref({
             dExpenseItems: [],
+            mExpenseItems: [],
             })
         var DXDate = ref(date.value)
         var activeTab = ref('dashboard')
@@ -65,6 +70,47 @@ createApp({
           paymentMode: ''
         })
 
+        var mExpenseData = ref({
+            yTotalExpense: '',
+            mTotalExpense: '',
+            fixedMExpenses: [
+                // {
+                //     expense: 'mobile recharges',
+                //     amount: '250',
+                //     paymentMode: 'card',
+                //     paid: ''
+                // },
+                // {
+                //     expense: 'mutual funds sip',
+                //     amount: '2000',
+                //     paymentMode: 'upi',
+                //     paid: ''
+                // }
+            ]
+            // 2026: {
+            //     october:[
+            //         {
+            //             expense: 'milk',
+            //             amount: '106',
+            //             paymentMode: 'upi',
+            //             paid: ''
+            //         },
+            //         {
+            //             expense: 'biscut',
+            //             amount: '20',
+            //             paymentMode: 'cash',
+            //             paid: ''
+            //         }
+            //     ]
+            // }
+        }) // year->month->Expenses
+        const mExpenses = ref({
+          expense: '',
+          amount: '',
+          paymentMode: '',
+          paid: ''
+        })
+
         const expenseTotals = computed(() => {
             const result = { all: 0, years: {} }
             for (const [year, months] of Object.entries(dExpenseData.value || {})) {
@@ -85,6 +131,7 @@ createApp({
             }
             return result
         })
+
         onMounted(() => {
             getData(config.value['DB_NAME'], '');
             const el = document.getElementById('drawer')
@@ -98,12 +145,14 @@ createApp({
             let data = jsonData ? JSON.parse(jsonData) : {};
             if (Object.keys(data).length > 0) {
                 dExpenseData.value = data.d_expense_data;
+                mExpenseData.value = data.m_expense_data;
                 autocompleteData.value = data.autocomplete_data;
             }
         }
         function setData(dbName, dataDirctory) {
             let data = {
                 d_expense_data : dExpenseData.value,
+                m_expense_data : mExpenseData.value,
                 autocomplete_data : autocompleteData.value,
             }
             localStorage.setItem(dbName, JSON.stringify(data));
@@ -113,7 +162,7 @@ createApp({
             activeTab.value = path;
         }
         function openDrawer(tab) {
-            if (tab == 'add daily expense') {
+            if (tab == 'add daily expense' || tab == 'monthly expenses') {
                 DXDate.value = date.value;
             }
             openPanel();
@@ -158,17 +207,38 @@ createApp({
         }
         function changeDateDtab(tab, action) {
             console.log(tab, action);
-            const [d, m, y] = DXDate.value.fullDate.split('/').map(Number);
-            const newDate = new Date(y, m - 1, d);
-            newDate.setDate(newDate.getDate() + (action === 'next' ? 1 : -1));
-            DXDate.value = formatDate(newDate);
+            if (tab == 'add daily expense') {
+                const [d, m, y] = DXDate.value.fullDate.split('/').map(Number);
+                const newDate = new Date(y, m - 1, d);
+                newDate.setDate(newDate.getDate() + (action === 'next' ? 1 : -1));
+                DXDate.value = formatDate(newDate);
+            } else if (tab == 'monthly expenses') {
+                const [d, m, y] = DXDate.value.fullDate.split('/').map(Number);
+                const step = action === 'next' ? 1 : -1;
+                const newDate = new Date(y, m - 1 + step, 1);
+                const lastDay = new Date(newDate.getFullYear(), newDate.getMonth() + 1, 0).getDate();
+                newDate.setDate(Math.min(d, lastDay));
+                DXDate.value = formatDate(newDate);
+            }
+        }
+        function addMexpense() {
+            let data = (mExpenseData.value ??= {yTotalExpense: '', mTotalExpense: '', fixedMExpenses: [] });
+            addAutocompleteData('mExpenseItems', mExpenses.value.expense);
+            mExpenses.value.paid = DXDate.value.fullDate;
+            data[DXDate.value.year] ??= {}
+            data[DXDate.value.year][DXDate.value.monthName] ??= []
+            // push a copy so later edits to the form don't change the saved entry
+            data[DXDate.value.year][DXDate.value.monthName].push({ ...mExpenses.value })
+            // reset the form
+            mExpenses.value = { expense: '', amount: '', paymentMode: '', paid: '' };
+            setData(config.value['DB_NAME'], '');
         }
 
         return {
             units,paymentModes,activeTab,drawerTab,date,expenseTotals,
-            dExpenseData,dExpenses,DXDate,autocompleteData,
+            dExpenseData,dExpenses,DXDate,autocompleteData,mExpenseData,mExpenses,
             //functions
-            route,openDrawer,addDexpense,changeDateDtab
+            route,openDrawer,addDexpense,changeDateDtab,addMexpense,dateNum
             //
         }
     }
