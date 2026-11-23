@@ -181,7 +181,16 @@
                 <div class="col-md-6 col-sm-12 mb-3">
                     <div class="card" style="height: 300px;">
                         <div class="card-body">
-                            <div></div>
+                            <div>
+                                <div class="progress">
+                                <div class="progress-bar" :style="{ width: monthlySummary.fixedPercent + '%' }">
+                                    Fixed {{ monthlySummary.fixedPercent }}%
+                                </div>
+                                <div class="progress-bar bg-warning" :style="{ width: monthlySummary.variablePercent + '%' }">
+                                    Variable {{ monthlySummary.variablePercent }}%
+                                </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -324,7 +333,40 @@
                 <div v-if="drawerTab === 'monthly expenses'">
                     <div class="card">
                         <div class="card-body">
-                            <form class="row g-3" @submit.prevent="addMexpense">
+                            <div class="row mb-2">
+                                <div class="col-md-4">
+                                    <b>Total Monthly Spend</b><br>
+                                    {{ monthlySummary.totalSpend }} Rs
+                                </div>
+                                <div class="col-md-8">
+                                    <span class="badge rounded-pill text-bg-secondary ms-0 m-2 p-2"> Fixed: {{ monthlySummary.fixedTotal }} Rs ({{ monthlySummary.fixedPercent }}%) </span>
+                                    <span class="badge rounded-pill text-bg-secondary ms-0 m-2 p-2"> Variable: {{ monthlySummary.variableTotal }} Rs ({{ monthlySummary.variablePercent }}%) </span>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-8">
+                                    <div class="segmented-control" role="tablist" aria-label="Expense Type">
+                                        <button type="button" class="segmented-btn" :class="{active: drawerPageView.monthlyExpenses.expenseType == 'variable'}" role="tab" aria-selected="false" data-index="1" @click="showMexpenseType('variable')">
+                                            Variable Expenses <span class="seg-badge">{{ monthlySummary.variableCount }}</span>
+                                        </button>
+                                        <button type="button" class="segmented-btn" :class="{active: drawerPageView.monthlyExpenses.expenseType == 'fixed'}" role="tab" aria-selected="true" data-index="0" @click="showMexpenseType('fixed')">
+                                            Fixed Expenses <span class="seg-badge">{{ monthlySummary.fixedCount }}</span>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div v-if="drawerPageView.monthlyExpenses.expenseType == 'fixed'">
+                                        <button v-if="drawerPageView.monthlyExpenses.manageFExp == false" type="submit" class="btn btn-dark w-100" @click="manageFixMthExpenses('manage')">Manage Fixed Expenses</button>
+                                        <button v-else type="submit" class="btn btn-dark w-100" @click="manageFixMthExpenses('save')">Save</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <br>
+                    <div v-if="drawerPageView.monthlyExpenses.expenseType == 'variable' || drawerPageView.monthlyExpenses.manageFExp == true" class="card">
+                        <div class="card-body">
+                            <form v-if="drawerPageView.monthlyExpenses.expenseType == 'variable'" class="row g-3" @submit.prevent="addMexpense">
                                <div class="col-md-12">
                                     <autocomplete-input
                                     v-model="mExpenses.expense"
@@ -347,13 +389,43 @@
                                     <button type="submit" class="btn btn-primary w-100"> + Add</button>
                                 </div>
                             </form>
+                            <form v-if="drawerPageView.monthlyExpenses.expenseType == 'fixed'" class="row g-3" @submit.prevent="addMfixedExpense">
+                                <div class="col-md-8">
+                                    <autocomplete-input
+                                    v-model="mFixedExpense.expense"
+                                    :items="autocompleteData?.mFixedExpenseItems || []"
+                                    placeholder="Expense"
+                                    required
+                                    />
+                                </div>
+                                <div class="col-md-4">
+                                    <input type="number" step="any" min="0" class="form-control" id="amount"
+                                        placeholder="Amount" v-model="mFixedExpense.amount" required>
+                                </div>
+                                <div class="col-md-4">
+                                    <select id="paymentMode" class="form-select" v-model="mFixedExpense.paymentMode" required>
+                                        <option value="" disabled>Payment mode</option>
+                                        <option v-for="mode in paymentModes" :key="mode" :value="mode">{{ mode }}</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4">
+                                    <select class="form-select" v-model="mFixedExpense.dueDay" required>
+                                        <option value="" disabled>Due day</option>
+                                        <option v-for="d in daysInMonth" :key="d" :value="d">{{ d }}</option>
+                                    </select>
+                                </div>
+                                <div class="col-4">
+                                    <button v-if="(Number.isInteger(mFixedExpense.index))" type="submit" class="btn btn-primary w-100">Update</button>
+                                    <button v-else type="submit" class="btn btn-primary w-100"> + Add</button>
+                                </div>
+                            </form>
                         </div>
                     </div>
                     <br>
                     <div class="card-body">
                         <div class="card mb-3">
                             <div class="card-body text-secondary">
-                                <ul class="list-group list-group-flush">
+                                <ul v-if="drawerPageView.monthlyExpenses.expenseType == 'variable'" class="list-group list-group-flush">
                                     <li v-for="(items,key) in mExpenseData?.[DXDate.year]?.[DXDate.monthName]" class="list-group-item text-capitalize">
                                         <div class="row">
                                             <div class="col-md-8 col-sm-12">
@@ -365,12 +437,54 @@
                                             </div>
                                         </div>
                                     </li>
-                                    <!-- <li class="list-group-item fw-bold text-lg-end text-capitalize">
-                                        total: {{
-                                            (dExpenseData?.[DXDate.year]?.[DXDate.monthName]?.[DXDate.fullDate] || [])
-                                                .reduce((acc, curr) => acc + (Number(curr.amount) || 0), 0)
-                                            }} Rs
-                                    </li> -->
+                                    <li class="list-group-item fw-bold text-lg-end text-capitalize">
+                                        total: {{ monthlySummary.variableTotal }} Rs
+                                    </li>
+                                </ul>
+                                <ul v-if="drawerPageView.monthlyExpenses.expenseType == 'fixed'" class="list-group list-group-flush">
+                                    <template v-for="(items, idx) in (drawerPageView.monthlyExpenses.manageFExp ? fixedManageRows : fixedRows)" :key="items.key">
+                                        <li class="list-group-item text-capitalize">
+                                        <div class="row">
+                                            <div class="col-md-8 col-sm-12">
+                                                {{ items.expense }}
+                                                <span v-if="items.isPaid && drawerPageView.monthlyExpenses.manageFExp == false"
+                                                        class="badge rounded-pill text-bg-primary">{{ items.paid }}
+                                                </span>
+                                                <span v-else-if="items.dueDay" class="badge rounded-pill text-bg-info">
+                                                    dueDay {{ items.dueDay + '/' + DXDate.month + '/' + DXDate.year }}
+                                                </span>
+                                                <span style="float: right;">:</span>
+                                            </div>
+                                            <div class="col-md-4 col-sm-12">
+                                                {{ items.amount }} Rs/{{ items.paymentMode }}
+                                                <div v-if="drawerPageView.monthlyExpenses.manageFExp == false" class="btn-group float-end">
+                                                    <div class="form-check form-switch form-check-reverse">
+                                                    <input class="form-check-input" type="checkbox" :id="'mFixedExpPaid' + items.key"
+                                                            :checked="items.isPaid"
+                                                            @change="toggleMfixedPaid(items.key, $event.target.checked)">
+                                                    <label class="form-check-label" :for="'mFixedExpPaid' + items.key">Paid</label>
+                                                    </div>
+                                                </div>
+                                                <div v-else class="btn-group float-end" role="group">
+                                                    <button type="button" class="btn btn-outline-primary btn-sm" @click="editMFixdExpense(key, items)">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-pen-fill" viewBox="0 0 16 16">
+                                                            <path d="m13.498.795.149-.149a1.207 1.207 0 1 1 1.707 1.708l-.149.148a1.5 1.5 0 0 1-.059 2.059L4.854 14.854a.5.5 0 0 1-.233.131l-4 1a.5.5 0 0 1-.606-.606l1-4a.5.5 0 0 1 .131-.232l9.642-9.642a.5.5 0 0 0-.642.056L6.854 4.854a.5.5 0 1 1-.708-.708L9.44.854A1.5 1.5 0 0 1 11.5.796a1.5 1.5 0 0 1 1.998-.001"/>
+                                                        </svg>
+                                                    </button>
+                                                    <button type="button" class="btn btn-outline-danger btn-sm" @click="deleteMFixdExpense(key)">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-trash-fill" viewBox="0 0 16 16">
+                                                            <path d="M2.5 1a1 1 0 0 0-1 1v1a1 1 0 0 0 1 1H3v9a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V4h.5a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1zm3 4a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-1 0v-7a.5.5 0 0 1 .5-.5M8 5a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-1 0v-7A.5.5 0 0 1 8 5m3 .5v7a.5.5 0 0 1-1 0v-7a.5.5 0 0 1 1 0"/>
+                                                        </svg>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        </li>
+                                    </template>
+                                    <li class="list-group-item fw-bold text-lg-end text-capitalize">
+                                        Total: {{ monthlySummary.fixedTotal }} Rs =
+                                        Paid: {{ monthlySummary.fixedPaid }} + Due: {{ monthlySummary.fixedUnpaid }}
+                                    </li>
                                 </ul>
                             </div>
                         </div>

@@ -30,14 +30,27 @@ createApp({
             const [d, m, y] = fullDate.split('/')
             return Number(y + m + d)
         }
+        const daysInMonth = computed(() => {
+            const { year, month } = DXDate.value
+            return new Date(year, Number(month), 0).getDate()   // 28, 29, 30 or 31
+        })
         //
         var autocompleteData = ref({
             dExpenseItems: [],
             mExpenseItems: [],
-            })
+            mFixedExpenseItems: [],
+        })
         var DXDate = ref(date.value)
         var activeTab = ref('dashboard')
         var drawerTab = ref('add daily expense')
+        var drawerPageView = ref({
+            monthlyExpenses: {
+                expenseType: 'variable',
+                edit: false,
+                showAdd: false,
+                manageFExp: false,
+            }
+        })
         var dExpenseData = ref({
             dTotalExpense: '',
             mTotalExpense: '',
@@ -73,20 +86,33 @@ createApp({
         var mExpenseData = ref({
             yTotalExpense: '',
             mTotalExpense: '',
-            fixedMExpenses: [
-                // {
-                //     expense: 'mobile recharges',
-                //     amount: '250',
-                //     paymentMode: 'card',
-                //     paid: ''
-                // },
-                // {
-                //     expense: 'mutual funds sip',
-                //     amount: '2000',
-                //     paymentMode: 'upi',
-                //     paid: ''
+            fixedMExpensesKeyIndex: 1,
+            fixedMExpenses: {
+                // 1: {
+                //         expense: 'mobile recharges',
+                //         amount: '250',
+                //         paymentMode: 'card',
+                //         dueDay: ''
+                //     },
+                // 2: {
+                //         expense: 'mutual funds sip',
+                //         amount: '2000',
+                //         paymentMode: 'upi',
+                //         dueDay: ''
+                //     }
+            },
+            paidFixedMExpenses: {
+                // 2026: {
+                //     october: {
+                //         1: {
+                //             expense: 'mobile recharges',
+                //             amount: '250',
+                //             paymentMode: 'card',
+                //             paid: '20/10/2026'
+                //         }
+                //     }
                 // }
-            ]
+            },
             // 2026: {
             //     october:[
             //         {
@@ -109,6 +135,14 @@ createApp({
           amount: '',
           paymentMode: '',
           paid: ''
+        })
+        var mFixedExpense = ref({
+          index: null,
+          expense: '',
+          amount: '',
+          paymentMode: '',
+          paid: '',
+          dueDay: ''
         })
 
         const expenseTotals = computed(() => {
@@ -136,6 +170,8 @@ createApp({
             getData(config.value['DB_NAME'], '');
             const el = document.getElementById('drawer')
             drawerPanel = bootstrap.Offcanvas.getOrCreateInstance(el);
+
+            console.log(mExpenseData.value);
         })
         function openPanel()  { drawerPanel.show() }
         function closePanel() { drawerPanel.hide() }
@@ -233,13 +269,163 @@ createApp({
             mExpenses.value = { expense: '', amount: '', paymentMode: '', paid: '' };
             setData(config.value['DB_NAME'], '');
         }
+        function addMfixedExpense() {
+            const data = (mExpenseData.value ??= {})
+            data.fixedMExpenses ??= {};
+            data.fixedMExpensesKeyIndex ??= Math.max(0, ...Object.keys(data.fixedMExpenses).map(Number));
+            const { index, paid, ...item } = mFixedExpense.value;
+            if (item.expense) {
+                addAutocompleteData('mFixedExpenseItems', item.expense)
+            }
+            const editing = index != null && index !== '' && data.fixedMExpenses[index]
+            if (editing) {
+                data.fixedMExpenses[index] = { ...data.fixedMExpenses[index], ...item }
+            } else {
+                const key = ++data.fixedMExpensesKeyIndex;
+                data.fixedMExpenses[key] = { ...item, from: `${DXDate.value.year}-${DXDate.value.month}` };
+            }
+            // reset the form
+            mFixedExpense.value = { index: null, expense: '', amount: '', paymentMode: '', paid: '', dueDay: '' }
+            setData(config.value['DB_NAME'], mExpenseData.value)
+        }
+        function showMexpenseType(type) {
+            drawerPageView.value.monthlyExpenses.expenseType = type;
+        }
+        function manageFixMthExpenses(action) {
+            if (action == 'manage') {
+                drawerPageView.value.monthlyExpenses.manageFExp = true;
+            }else if (action == 'save') {
+                drawerPageView.value.monthlyExpenses.manageFExp = false;
+                mFixedExpense.value = { index: null, expense: '', amount: '', paymentMode: '', paid: '', dueDay: ''};
+            }
+        }
+        function editMFixdExpense(index, item) {
+            console.log(index, item);
+            mFixedExpense.value = item;
+            mFixedExpense.value.index = index;
+        }
+        function deleteMFixdExpense(index) {
+            const data = (mExpenseData.value ??= { fixedMExpenses: [] });
+            data.fixedMExpenses = (data.fixedMExpenses || []).filter((_, i) => i !== index);
+            console.log('after delete:', data.fixedMExpenses.length)
+            setData(config.value['DB_NAME'], mExpenseData.value);
+        }
+        function toggleMfixedPaid(index, checked) {
+            const data = mExpenseData.value
+            const template = data?.fixedMExpenses?.[index]
+            if (!template) return
+            const { year, monthName, fullDate } = DXDate.value
+            if (checked) {
+                data.paidFixedMExpenses ??= {}
+                data.paidFixedMExpenses[year] ??= {}
+                data.paidFixedMExpenses[year][monthName] ??= {}
+                // matches: 2026 -> october -> 1 -> { expense, amount, paymentMode, paid }
+                data.paidFixedMExpenses[year][monthName][index] = {
+                    expense: template.expense,
+                    amount: template.amount,
+                    paymentMode: template.paymentMode,
+                    paid: fullDate
+                }
+            } else {
+                const months = data.paidFixedMExpenses?.[year]
+                if (months?.[monthName]) {
+                    delete months[monthName][index]
+                    if (!Object.keys(months[monthName]).length) delete months[monthName]
+                    if (!Object.keys(months).length) delete data.paidFixedMExpenses[year]
+                }
+            }
+            setData(config.value['DB_NAME'], data)
+        }
+        const monthlySummary = computed(() => {
+            const { year, month, monthName } = DXDate.value || {}
+            const data = mExpenseData.value || {}
+
+            // safe converters: anything that isn't the expected type becomes an empty one
+            const asObj = (v) => (v && typeof v === 'object' ? v : {})
+            const asArr = (v) => (Array.isArray(v) ? v : [])
+
+            const templates = asObj(data.fixedMExpenses)
+            const paidMap = asObj(data.paidFixedMExpenses?.[year]?.[monthName])
+            const variable = asArr(data[year]?.[monthName])
+
+            const sum = (list) => list.reduce((acc, e) => acc + (Number(e?.amount) || 0), 0)
+
+            // paid records of the selected month (saved snapshots)
+            const paidList = Object.values(paidMap).filter(Boolean)
+
+            // unpaid = templates active in this month that have no paid record
+            const unpaidList = Object.entries(templates)
+                .filter(([id, t]) => t && !paidMap[id] && (!t.from || t.from <= `${year}-${month}`))
+                .map(([, t]) => t)
+
+            const fixedPaid = sum(paidList)
+            const fixedUnpaid = sum(unpaidList)
+            const fixedTotal = fixedPaid + fixedUnpaid
+            const variableTotal = sum(variable)
+            const total = fixedTotal + variableTotal
+
+            const pct = (part) => (total ? Math.round((part / total) * 1000) / 10 : 0)
+
+            return {
+                totalSpend: fixedPaid + variableTotal,
+                fixedTotal,
+                fixedPaid,
+                fixedUnpaid,
+                variableTotal,
+                fixedPercent: pct(fixedTotal),
+                variablePercent: pct(variableTotal),
+                fixedCount: paidList.length + unpaidList.length,
+                fixedPaidCount: paidList.length,
+                fixedUnpaidCount: unpaidList.length,
+                variableCount: variable.length
+            }
+        })
+        const fixedRows = computed(() => {
+            const { year, month, monthName } = DXDate.value || {}
+            const d = mExpenseData.value || {}
+            const templates = d.fixedMExpenses || {}
+            const paidMap = d.paidFixedMExpenses?.[year]?.[monthName] || {}
+
+            const unpaid = Object.entries(templates)
+                .filter(([key, t]) => t && !paidMap[key] && (!t.from || t.from <= `${year}-${month}`))
+                .map(([key, t]) => ({ key, ...t, paid: null, isPaid: false }))
+
+            const paid = Object.entries(paidMap)
+                .filter(([, p]) => p)
+                .map(([key, p]) => ({ key, dueDay: templates[key]?.dueDay, ...p, isPaid: true }))
+
+            return [...unpaid, ...paid]
+        })
+
+        // manage mode: every template, so you can edit or delete any of them
+        const fixedManageRows = computed(() =>
+            Object.entries(mExpenseData.value?.fixedMExpenses || {})
+                .map(([key, t]) => ({ key, ...t }))
+        )
 
         return {
-            units,paymentModes,activeTab,drawerTab,date,expenseTotals,
-            dExpenseData,dExpenses,DXDate,autocompleteData,mExpenseData,mExpenses,
-            //functions
-            route,openDrawer,addDexpense,changeDateDtab,addMexpense,dateNum
-            //
+        //-- Shared constants ---------------
+            units,paymentModes,
+        //-- UI state -----------------------
+            activeTab,drawerTab,drawerPageView,
+        //-- Date ---------------------------
+            DXDate,date,daysInMonth,
+            dateNum,changeDateDtab,
+        //-- Daily expenses -----------------
+            dExpenseData,dExpenses,
+            addDexpense,
+        //-- Monthly expenses ---------------
+            mExpenseData,mExpenses,monthlySummary,
+            addMexpense,showMexpenseType,manageFixMthExpenses,
+        //-- Fixed monthly expenses ---------
+            mFixedExpense,fixedRows,fixedManageRows,
+            addMfixedExpense,editMFixdExpense,deleteMFixdExpense,toggleMfixedPaid,
+        //-- Totals -------------------------
+            expenseTotals,
+        //-- Autocomplete -------------------
+            autocompleteData,
+        //-- Navigation ---------------------
+            route,openDrawer
         }
     }
 }).component('autocomplete-input', AutocompleteInput).mount('#app')

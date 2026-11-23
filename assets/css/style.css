@@ -7,6 +7,11 @@ body {
     display: none !important;
 }
 
+.text-bg-primary {
+    color: #fff !important;
+    background-color: #7c54f3 !important;
+}
+
 .primary-color {
   color: #7c54f3;
 }
@@ -31,6 +36,40 @@ body {
     --bs-btn-disabled-border-color: #7c54f3;
 }
 
+.btn-outline-primary {
+    --bs-btn-color: #7c54f3;
+    --bs-btn-border-color: #7c54f3;
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: #7c54f3;
+    --bs-btn-hover-border-color: #7c54f3;
+    --bs-btn-focus-shadow-rgb: 13, 110, 253;
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: #7c54f3;
+    --bs-btn-active-border-color: #7c54f3;
+    --bs-btn-active-shadow: inset 0 3px 5px rgba(0, 0, 0, 0.125);
+    --bs-btn-disabled-color: #7c54f3;
+    --bs-btn-disabled-bg: transparent;
+    --bs-btn-disabled-border-color: #7c54f3;
+    --bs-gradient: none;
+}
+
+.btn-dark {
+    --bs-btn-color: #fff;
+    --bs-btn-bg: oklch(28.3% 0.141 291.089);
+    --bs-btn-border-color: oklch(28.3% 0.141 291.089);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: oklch(25.7% 0.09 281.288);
+    --bs-btn-hover-border-color: oklch(38% 0.189 293.745);
+    --bs-btn-focus-shadow-rgb: 66, 70, 73;
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: oklch(25.7% 0.09 281.288);
+    --bs-btn-active-border-color: oklch(38% 0.189 293.745);
+    --bs-btn-active-shadow: inset 0 3px 5px rgba(0, 0, 0, 0.125);
+    --bs-btn-disabled-color: #fff;
+    --bs-btn-disabled-bg: oklch(28.3% 0.141 291.089);
+    --bs-btn-disabled-border-color: oklch(28.3% 0.141 291.089);
+}
+
 :root {
   --ink: #1c2230;
   --badge: #ffffff;
@@ -39,6 +78,11 @@ body {
   --amber: #fbeccb;
   --purple: #e6dffa;
   --coral: #fbdfd6;
+  --seg-primary: #7c54f3;
+  --seg-bg: #e8e7ee;
+  --seg-surface: #e8e7ee;
+  --seg-text: #4a4458;
+  --seg-badge-bg: #e8e7ee;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -178,4 +222,54 @@ body {
   margin: 10px;
   color: #fff;
   padding: 10px 20px;
+}
+
+.segmented-control {
+  position: relative;
+  display: inline-flex;
+  background-color: var(--seg-bg);
+  padding: 0px;
+  border-radius: 999px;
+  user-select: none;
+  width: 100%;
+  max-width: 400px;
+}
+
+.segmented-btn {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: none;
+  background: transparent;
+  padding: 9px 16px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--seg-text);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.segmented-btn.active {
+  color: var(--seg-bg);
+  background: var(--seg-primary);
+}
+
+.seg-badge {
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background-color: rgba(255, 255, 255, 0.65);
+  color: var(--seg-text);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.segmented-btn.active .seg-badge {
+  background-color: var(--seg-badge-bg);
+  color: var(--seg-primary);
 }
