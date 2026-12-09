@@ -229,6 +229,15 @@ createApp({
             if (!list.includes(clean)) list.push(clean)
         }
 
+        const dailyChart = computed(() => {
+            const days = expenseTotals.value?.years?.[DXDate.value.year]?.months?.[DXDate.value.monthName]?.days || {}
+            const sorted = Object.entries(days).sort((a, b) => parseInt(a[0]) - parseInt(b[0]))
+            return {
+                labels: sorted.map(([date]) => date.slice(0, 2)),
+                data: sorted.map(([, amount]) => amount)
+            }
+        })
+
         function addDexpense() {
             let data = dExpenseData.value
             addAutocompleteData('dExpenseItems', dExpenses.value.item);
@@ -412,7 +421,7 @@ createApp({
             DXDate,date,daysInMonth,
             dateNum,changeDateDtab,
         //-- Daily expenses -----------------
-            dExpenseData,dExpenses,
+            dExpenseData,dExpenses,dailyChart,
             addDexpense,
         //-- Monthly expenses ---------------
             mExpenseData,mExpenses,monthlySummary,
@@ -428,4 +437,4 @@ createApp({
             route,openDrawer
         }
     }
-}).component('autocomplete-input', AutocompleteInput).mount('#app')
+}).component('autocomplete-input', AutocompleteInput).component('chart-view', ChartView).mount('#app')

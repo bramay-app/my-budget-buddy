@@ -11,6 +11,8 @@
     <link rel="stylesheet" href="assets/css/style.css">
     <script src="assets/scripts/vue.global.js"></script>
     <script src="assets/scripts/autocomplete.js"></script>
+    <script src="assets/scripts/chart.umd.min.js"></script>
+    <script src="assets/scripts/chart-view.js"></script>
   </head>
   <body>
     <div id="app" v-cloak>
@@ -182,14 +184,9 @@
                     <div class="card" style="height: 300px;">
                         <div class="card-body">
                             <div>
-                                <div class="progress">
-                                <div class="progress-bar" :style="{ width: monthlySummary.fixedPercent + '%' }">
-                                    Fixed {{ monthlySummary.fixedPercent }}%
-                                </div>
-                                <div class="progress-bar bg-warning" :style="{ width: monthlySummary.variablePercent + '%' }">
-                                    Variable {{ monthlySummary.variablePercent }}%
-                                </div>
-                                </div>
+                                <chart-view type="doughnut" :height="250"
+                                :labels="['Fixed', 'Variable']"
+                                :datasets="[{ data: [monthlySummary.fixedTotal, monthlySummary.variableTotal] }]" />
                             </div>
                         </div>
                     </div>
@@ -197,7 +194,11 @@
                 <div class="col-md-6 col-sm-12 mb-3">
                     <div class="card" style="height: 300px;">
                         <div class="card-body">
-                            <div></div>
+                            <div>
+                                <chart-view type="bar" title="Daily spend"
+                                :labels="dailyChart.labels"
+                                :datasets="[{ label: 'Spend (Rs)', data: dailyChart.data }]" />
+                            </div>
                         </div>
                     </div>
                 </div>
